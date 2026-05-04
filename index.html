@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sabeamex DG">
+<meta name="theme-color" content="#0f2140">
+<title>Sabeamex · Director General</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --navy: #0f2140;
+  --navy-bg: #E8ECF4;
+  --red: #B21117;
+  --red-bg: #FAE8E8;
+  --green: #1A6B3C;
+  --green-bg: #E8F5EE;
+  --amber: #B85C00;
+  --amber-bg: #FFF3E0;
+  --n100: #F5F5F3;
+  --n200: #E8E7E3;
+  --n400: #BCBAB3;
+  --n600: #6B6A65;
+  --n800: #2C2C2A;
+  --white: #FFFFFF;
+  --r: 10px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+html{height:100%;-webkit-text-size-adjust:100%;}
+body{font-family:'DM Sans',sans-serif;background:var(--n100);color:var(--n800);min-height:100vh;-webkit-tap-highlight-color:transparent;}
+
+/* ── TOPBAR ── */
+.topbar{
+  background:var(--white);border-bottom:1px solid var(--n200);
+  padding:0 28px;padding-top:env(safe-area-inset-top,0px);
+  height:calc(58px + env(safe-area-inset-top,0px));
+  display:flex;align-items:flex-end;padding-bottom:8px;
+  justify-content:space-between;position:sticky;top:0;z-index:100;
+}
+.tb-brand{display:flex;align-items:center;gap:10px;}
+.tb-mark{
+  width:30px;height:30px;border:1.5px solid var(--navy);
+  border-radius:5px;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.tb-mark svg{width:16px;height:16px;}
+.tb-name{font-size:15px;font-weight:600;color:var(--navy);letter-spacing:.02em;}
+.tb-role{font-size:11px;color:var(--n400);letter-spacing:.04em;text-transform:uppercase;}
+.tb-right{display:flex;align-items:center;gap:10px;}
+.data-chip{
+  display:flex;align-items:center;gap:6px;padding:5px 11px;
+  border-radius:20px;font-size:11.5px;font-weight:500;
+  background:var(--navy-bg);color:var(--navy);
+}
+.live-dot{width:6px;height:6px;border-radius:50%;background:#22c55e;animation:blink 2.5s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.upload-btn{
+  padding:7px 14px;border-radius:7px;border:none;
+  font-size:12.5px;font-weight:500;font-family:'DM Sans',sans-serif;
+  cursor:pointer;background:var(--navy);color:var(--white);
+  transition:opacity .12s;
+}
+.upload-btn:hover{opacity:.85;}
+.mob-btn{
+  display:none;width:34px;height:34px;border-radius:7px;
+  border:1px solid var(--n200);background:var(--white);
+  cursor:pointer;align-items:center;justify-content:center;font-size:16px;
+}
+
+/* ── LAYOUT ── */
+.layout{display:grid;grid-template-columns:210px 1fr;min-height:calc(100vh - 58px);}
+
+/* ── SIDEBAR ── */
+.sidebar{background:var(--white);border-right:1px solid var(--n200);padding:18px 12px;}
+.nav-lbl{
+  font-size:10px;font-weight:600;color:var(--n400);
+  letter-spacing:1px;text-transform:uppercase;
+  padding:0 8px;margin-bottom:6px;margin-top:16px;
+}
+.nav-lbl:first-child{margin-top:0;}
+.nav-item{
+  display:flex;align-items:center;gap:7px;padding:8px 9px;
+  border-radius:7px;font-size:13px;color:var(--n600);
+  cursor:pointer;transition:all .12s;margin-bottom:2px;
+  user-select:none;border:none;background:none;
+  width:100%;text-align:left;font-family:'DM Sans',sans-serif;
+}
+.nav-item:hover{background:var(--n100);color:var(--n800);}
+.nav-item.active{background:var(--navy-bg);color:var(--navy);font-weight:500;}
+.nav-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.nav-count{
+  margin-left:auto;font-size:11px;background:var(--n200);
+  color:var(--n600);padding:1px 6px;border-radius:10px;font-weight:500;
+}
+.nav-count.red{background:var(--red-bg);color:var(--red);}
+
+/* ── MAIN ── */
+.main{padding:24px 26px;overflow-y:auto;}
+.page{display:none;}
+.page.active{display:block;}
+
+/* ── PAGE HEADER ── */
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;}
+.pt{font-size:19px;font-weight:600;color:var(--n800);}
+.ps{font-size:12.5px;color:var(--n600);margin-top:3px;}
+
+/* ── STATS ── */
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:11px;margin-bottom:22px;}
+.scard{
+  background:var(--white);border:1px solid var(--n200);
+  border-radius:var(--r);padding:14px 16px;
+  position:relative;overflow:hidden;
+}
+.scard::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;
+  height:2px;background:var(--n200);
+}
+.scard.sn::after{background:var(--navy);}
+.scard.sr::after{background:var(--red);}
+.scard.sg::after{background:var(--green);}
+.scard.sa::after{background:var(--amber);}
+.slbl{font-size:10.5px;font-weight:500;color:var(--n600);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px;}
+.sval{font-size:24px;font-weight:600;color:var(--n800);}
+.scard.sr .sval{color:var(--red);}
+.scard.sg .sval{color:var(--green);}
+.scard.sa .sval{color:var(--amber);}
+.scard.sn .sval{color:var(--navy);}
+.ssub{font-size:10.5px;color:var(--n600);margin-top:3px;}
+.stag{
+  display:inline-flex;align-items:center;
+  font-size:10.5px;font-weight:500;padding:2px 7px;
+  border-radius:8px;margin-top:5px;
+}
+.stag-g{background:var(--green-bg);color:var(--green);}
+.stag-r{background:var(--red-bg);color:var(--red);}
+.stag-a{background:var(--amber-bg);color:var(--amber);}
+.stag-n{background:var(--navy-bg);color:var(--navy);}
+
+/* ── CARDS ── */
+.card{background:var(--white);border:1px solid var(--n200);border-radius:var(--r);margin-bottom:16px;overflow:hidden;}
+.card-hdr{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:13px 18px;border-bottom:1px solid var(--n200);
+}
+.card-title{font-size:13.5px;font-weight:600;color:var(--n800);}
+.card-sub{font-size:11.5px;color:var(--n600);margin-top:1px;}
+.card-body{padding:18px;}
+.card-body-flush{padding:0;}
+
+/* ── GRIDS ── */
+.two-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.three-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+.g6040{display:grid;grid-template-columns:1.65fr 1fr;gap:16px;}
+.mb4{margin-bottom:16px;}
+
+/* ── ALERT STRIP ── */
+.alerts{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:22px;}
+.alert-card{
+  border-radius:var(--r);padding:13px 15px;
+  display:flex;gap:11px;align-items:flex-start;
+  border:1px solid;
+}
+.ac-red{background:var(--red-bg);border-color:#F5C6C2;}
+.ac-amber{background:var(--amber-bg);border-color:#FDD9A6;}
+.ac-green{background:var(--green-bg);border-color:#A7D5B8;}
+.ac-navy{background:var(--navy-bg);border-color:#B8C6E0;}
+.ac-ico{font-size:16px;flex-shrink:0;margin-top:1px;line-height:1;}
+.ac-title{font-size:12px;font-weight:600;color:var(--n800);margin-bottom:2px;}
+.ac-desc{font-size:11px;color:var(--n600);line-height:1.55;}
+
+/* ── PROGRESS ── */
+.prog-item{padding:14px 18px;border-bottom:1px solid var(--n100);}
+.prog-item:last-child{border-bottom:none;}
+.prog-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;}
+.prog-l{font-size:12.5px;font-weight:500;color:var(--n800);}
+.prog-v{font-size:11.5px;font-weight:600;}
+.prog-tr{height:4px;background:var(--n200);border-radius:2px;overflow:hidden;margin-bottom:4px;}
+.prog-f{height:100%;border-radius:2px;transition:width 1.3s ease;}
+.prog-ft{display:flex;justify-content:space-between;font-size:10.5px;color:var(--n400);}
+
+/* ── TABLES ── */
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{
+  padding:9px 16px;text-align:left;font-size:10.5px;font-weight:600;
+  text-transform:uppercase;letter-spacing:.5px;color:var(--n600);
+  background:var(--n100);border-bottom:1px solid var(--n200);
+}
+.tbl th:last-child{text-align:right;}
+.tbl td{
+  padding:10px 16px;font-size:12.5px;color:var(--n800);
+  border-bottom:1px solid var(--n100);vertical-align:middle;
+}
+.tbl td:last-child{text-align:right;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tbody tr:hover td{background:var(--n100);}
+.mono{font-family:'SF Mono',monospace;font-size:11.5px;}
+.tc-r{color:var(--red);font-weight:600;}
+.tc-g{color:var(--green);font-weight:600;}
+.tc-n{color:var(--navy);font-weight:600;}
+.tc-m{color:var(--n400);}
+.bar-row{display:flex;align-items:center;gap:8px;}
+.bar-bg{flex:1;height:3px;background:var(--n200);border-radius:2px;min-width:36px;overflow:hidden;}
+.bar-fg{height:100%;border-radius:2px;}
+.bar-l{font-size:11px;color:var(--n600);width:34px;text-align:right;flex-shrink:0;}
+
+/* ── MISSION CARDS ── */
+.mc{
+  background:var(--white);border:1px solid var(--n200);
+  border-radius:var(--r);padding:14px 16px;
+  display:flex;gap:12px;align-items:flex-start;
+  cursor:pointer;transition:all .12s;margin-bottom:10px;
+  text-align:left;width:100%;font-family:'DM Sans',sans-serif;
+  position:relative;
+}
+.mc:hover{border-color:var(--navy);box-shadow:0 2px 8px rgba(0,0,0,.06);}
+.mc.sel{border-color:var(--navy);background:#FAFAFA;}
+.mc-stripe{
+  position:absolute;left:0;top:0;bottom:0;width:3px;
+  border-radius:var(--r) 0 0 var(--r);
+}
+.ms-r{background:var(--red);}
+.ms-n{background:var(--navy);opacity:.5;}
+.mc-chk{
+  width:20px;height:20px;border-radius:50%;
+  border:1.5px solid var(--n200);flex-shrink:0;margin-top:1px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;transition:all .15s;
+}
+.mc.done .mc-chk{background:var(--green);border-color:var(--green);color:var(--white);}
+.mc.done{opacity:.45;}
+.mc.done .mc-t{text-decoration:line-through;}
+.mc-b{flex:1;min-width:0;}
+.mc-t{font-size:13px;font-weight:600;color:var(--n800);margin-bottom:3px;line-height:1.35;}
+.mc-d{font-size:11.5px;color:var(--n600);line-height:1.6;}
+.mc-r{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0;}
+.mc-imp{font-size:11.5px;font-weight:600;color:var(--green);}
+.badge{font-size:10.5px;font-weight:500;padding:2px 7px;border-radius:8px;}
+.badge-r{background:var(--red-bg);color:var(--red);}
+.badge-n{background:var(--navy-bg);color:var(--navy);}
+.badge-g{background:var(--green-bg);color:var(--green);}
+.badge-a{background:var(--amber-bg);color:var(--amber);}
+
+/* ── STEPS ── */
+.step-list{display:flex;flex-direction:column;}
+.step-item{display:flex;gap:14px;padding:14px 18px;border-bottom:1px solid var(--n100);}
+.step-item:last-child{border-bottom:none;}
+.step-l{display:flex;flex-direction:column;align-items:center;flex-shrink:0;}
+.step-num{
+  width:26px;height:26px;border-radius:50%;
+  background:var(--n100);border:1.5px solid var(--n200);
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:var(--n600);flex-shrink:0;
+}
+.step-item.sa .step-num{background:var(--navy);border-color:var(--navy);color:var(--white);}
+.step-connector{width:1px;flex:1;background:var(--n200);margin-top:4px;min-height:14px;}
+.step-item:last-child .step-connector{display:none;}
+.step-body{flex:1;padding-top:2px;padding-bottom:4px;min-width:0;}
+.step-t{font-size:13px;font-weight:600;color:var(--n800);margin-bottom:4px;}
+.step-d{font-size:11.5px;color:var(--n600);line-height:1.65;}
+
+/* ── P&L SECTION ── */
+.pl-row{
+  display:flex;align-items:center;padding:10px 18px;
+  border-bottom:1px solid var(--n100);
+  font-size:12.5px;
+}
+.pl-row:last-child{border-bottom:none;}
+.pl-row.pl-head{background:var(--n100);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--n600);}
+.pl-row.pl-total{background:var(--navy-bg);font-weight:700;color:var(--navy);}
+.pl-row.pl-ebitda{background:var(--green-bg);font-weight:700;color:var(--green);}
+.pl-label{flex:1;color:var(--n800);}
+.pl-val{min-width:90px;text-align:right;font-family:'SF Mono',monospace;font-size:11.5px;}
+.pl-pct{min-width:60px;text-align:right;font-family:'SF Mono',monospace;font-size:11px;color:var(--n400);}
+
+/* ── MARGIN TILES ── */
+.mg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.mt{border-radius:8px;padding:14px 13px;text-align:center;border:1px solid var(--n200);background:var(--n100);}
+.mt.mr{background:var(--red-bg);border-color:#F5C6C2;}
+.mt.mgg{background:var(--green-bg);border-color:#A7D5B8;}
+.mt.mn{background:var(--navy-bg);border-color:#B8C6E0;}
+.mt-p{font-size:28px;font-weight:600;letter-spacing:-.03em;line-height:1;margin-bottom:5px;color:var(--n800);}
+.mt.mr .mt-p{color:var(--red);}
+.mt.mgg .mt-p{color:var(--green);}
+.mt.mn .mt-p{color:var(--navy);}
+.mt-n{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--n600);}
+.mt-s{font-size:10.5px;color:var(--n400);margin-top:3px;}
+
+/* ── SIM BOXES ── */
+.sim{background:var(--n100);border:1px solid var(--n200);border-radius:8px;padding:13px 16px;margin-bottom:10px;}
+.sim-l{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--n600);margin-bottom:5px;}
+.sim-v{font-size:21px;font-weight:600;color:var(--n800);}
+.sim-v span{font-size:12px;font-weight:400;color:var(--n400);}
+.sim.sg{background:var(--green-bg);border-color:#A7D5B8;}
+.sim.sg .sim-l{color:var(--green);}
+.sim.sg .sim-v{color:var(--green);}
+
+/* ── UPLOAD ── */
+.upload-zone{
+  border:2px dashed var(--n200);border-radius:var(--r);
+  padding:34px 20px;text-align:center;cursor:pointer;
+  transition:all .15s;background:var(--white);margin-bottom:16px;
+}
+.upload-zone:hover{border-color:var(--navy);background:var(--navy-bg);}
+.uz-ico{font-size:26px;margin-bottom:9px;}
+.uz-t{font-size:14px;font-weight:600;color:var(--navy);margin-bottom:4px;}
+.uz-s{font-size:12px;color:var(--n400);}
+
+/* ── QUICK ACTIONS ── */
+.qa-row{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--n100);}
+.qa-row:last-child{border-bottom:none;}
+.qa-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.qa-b{flex:1;min-width:0;}
+.qa-t{font-size:13px;font-weight:500;color:var(--n800);margin-bottom:1px;}
+.qa-s{font-size:11px;color:var(--n400);}
+.qa-l{
+  font-size:11.5px;font-weight:500;color:var(--navy);
+  background:none;border:none;cursor:pointer;
+  font-family:'DM Sans',sans-serif;white-space:nowrap;flex-shrink:0;
+}
+.qa-l:hover{text-decoration:underline;}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:24px;right:24px;padding:11px 16px;
+  border-radius:8px;font-size:12.5px;z-index:2000;opacity:0;
+  transform:translateY(8px);transition:all .2s;pointer-events:none;
+  max-width:280px;line-height:1.4;background:var(--n800);color:var(--white);
+}
+.toast.show{opacity:1;transform:translateY(0);}
+
+/* ── MODAL ── */
+.modal-w{
+  display:none;position:fixed;inset:0;
+  background:rgba(15,33,64,.35);z-index:500;
+  align-items:center;justify-content:center;
+}
+.modal-w.op{display:flex;}
+.modal{
+  background:var(--white);border-radius:12px;padding:24px;
+  width:420px;max-width:92vw;box-shadow:0 16px 48px rgba(0,0,0,.14);
+}
+.modal-t{font-size:16px;font-weight:600;color:var(--n800);margin-bottom:4px;}
+.modal-s{font-size:12px;color:var(--n600);margin-bottom:20px;}
+.field{margin-bottom:13px;}
+.field label{display:block;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--n600);margin-bottom:5px;}
+.field input,.field select{
+  width:100%;padding:9px 11px;border:1.5px solid var(--n200);
+  border-radius:7px;font-size:13px;font-family:'DM Sans',sans-serif;
+  color:var(--n800);outline:none;transition:border .12s;background:var(--white);
+}
+.field input:focus,.field select:focus{border-color:var(--navy);}
+.modal-acts{display:flex;gap:8px;margin-top:18px;}
+.btn-cancel{
+  flex:1;padding:9px;border:1px solid var(--n200);background:var(--n100);
+  border-radius:7px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--n600);
+}
+.btn-confirm{
+  flex:2;padding:9px;background:var(--navy);color:var(--white);
+  border:none;border-radius:7px;font-size:13px;font-weight:500;
+  cursor:pointer;font-family:'DM Sans',sans-serif;
+}
+.btn-confirm:hover{opacity:.88;}
+
+/* ── BOTTOM NAV (mobile) ── */
+.bnav{
+  display:none;position:fixed;bottom:0;left:0;right:0;
+  background:var(--white);border-top:1px solid var(--n200);
+  z-index:200;padding:0 4px;
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+.bnav-inner{display:flex;align-items:stretch;height:56px;}
+.bni{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:2px;cursor:pointer;
+  border-radius:8px;padding:4px 2px;
+}
+.bni.active .bni-lbl,.bni.active .bni-ic{color:var(--navy);}
+.bni-ic{font-size:17px;color:var(--n600);line-height:1;}
+.bni-lbl{font-size:10px;color:var(--n600);white-space:nowrap;}
+
+canvas{max-height:220px!important;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:860px){
+  .layout{grid-template-columns:1fr;}
+  .sidebar{display:none;}
+  .bnav{display:block;}
+  .main{padding:14px;padding-bottom:calc(66px + env(safe-area-inset-bottom,0px));}
+  .stats{grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px;}
+  .two-grid,.three-grid,.g6040{grid-template-columns:1fr;}
+  .mg{grid-template-columns:1fr 1fr;}
+  .alerts{grid-template-columns:1fr;}
+  .ph{flex-direction:column;gap:9px;}
+  .mob-btn{display:flex!important;}
+  .topbar{padding:0 14px;}
+}
+@media(max-width:480px){
+  .stats{grid-template-columns:1fr 1fr;gap:8px;}
+  .sval{font-size:20px;}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="tb-brand">
+    <button class="mob-btn" style="display:none" onclick="document.getElementById('sidebar').style.display=document.getElementById('sidebar').style.display==='block'?'none':'block'">≡</button>
+    <div class="tb-mark">
+      <svg viewBox="0 0 18 18" fill="none">
+        <rect x="1" y="1" width="7" height="7" rx="1" fill="#0f2140" opacity=".9"/>
+        <rect x="10" y="1" width="7" height="7" rx="1" fill="#0f2140" opacity=".4"/>
+        <rect x="1" y="10" width="7" height="7" rx="1" fill="#0f2140" opacity=".4"/>
+        <rect x="10" y="10" width="7" height="7" rx="1" fill="#0f2140" opacity=".75"/>
+      </svg>
+    </div>
+    <div>
+      <div class="tb-name">SABEAMEX</div>
+      <div class="tb-role">Director General · Adrián Sheridan</div>
+    </div>
+  </div>
+  <div class="tb-right">
+    <div class="data-chip"><div class="live-dot"></div>2025–2026</div>
+    <button class="upload-btn" onclick="showPage('cargar')">↑ Actualizar</button>
+  </div>
+</div>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="nav-lbl">Principal</div>
+    <button class="nav-item active" id="nav-inicio" onclick="showPage('inicio')"><div class="nav-dot" style="background:var(--navy)"></div>Inicio</button>
+    <button class="nav-item" id="nav-misiones" onclick="showPage('misiones')"><div class="nav-dot" style="background:var(--red)"></div>Misiones DG<span class="nav-count red" id="nc-m">6</span></button>
+    <button class="nav-item" id="nav-alertas" onclick="showPage('alertas')"><div class="nav-dot" style="background:var(--amber)"></div>Alertas<span class="nav-count red">3</span></button>
+
+    <div class="nav-lbl">Financiero</div>
+    <button class="nav-item" id="nav-pyl" onclick="showPage('pyl')"><div class="nav-dot" style="background:var(--green)"></div>P&L Mensual</button>
+    <button class="nav-item" id="nav-flujo" onclick="showPage('flujo')"><div class="nav-dot" style="background:var(--navy)"></div>Flujo de Caja</button>
+    <button class="nav-item" id="nav-margenes" onclick="showPage('margenes')"><div class="nav-dot" style="background:var(--amber)"></div>Márgenes</button>
+
+    <div class="nav-lbl">Comercial</div>
+    <button class="nav-item" id="nav-ventas" onclick="showPage('ventas')"><div class="nav-dot" style="background:var(--navy)"></div>Ventas</button>
+    <button class="nav-item" id="nav-clientes" onclick="showPage('clientes')"><div class="nav-dot" style="background:var(--red)"></div>Clientes</button>
+    <button class="nav-item" id="nav-productos" onclick="showPage('productos')"><div class="nav-dot" style="background:var(--n600)"></div>Productos</button>
+
+    <div class="nav-lbl">Sistema</div>
+    <button class="nav-item" id="nav-cargar" onclick="showPage('cargar')"><div class="nav-dot" style="background:var(--n400)"></div>Cargar datos</button>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- ══ INICIO ══ -->
+    <div class="page active" id="page-inicio">
+      <div class="ph">
+        <div><div class="pt">Inicio</div><div class="ps">Resumen ejecutivo · Ene 2025 – Mar 2026</div></div>
+      </div>
+
+      <div class="alerts mb4">
+        <div class="alert-card ac-red">
+          <div class="ac-ico">⚠</div>
+          <div><div class="ac-title">Concentración 47% en 2 clientes</div>
+          <div class="ac-desc">Calimex (33%) + Sanvi (14%). Si uno baja 20%, impacto de ~$760K/mes.</div></div>
+        </div>
+        <div class="alert-card ac-amber">
+          <div class="ac-ico">→</div>
+          <div><div class="ac-title">Familiar estancado en 11%</div>
+          <div class="ac-desc">Margen 1.8× mayor que Comparte. Reunión PepsiCo es el desbloqueador.</div></div>
+        </div>
+        <div class="alert-card ac-green">
+          <div class="ac-ico">↑</div>
+          <div><div class="ac-title">EBITDA Q1 2026: $609K</div>
+          <div class="ac-desc">Marzo cierra en $274K solo — mejor mes del año. Tendencia positiva.</div></div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="scard sn">
+          <div class="slbl">Ventas 2025</div>
+          <div class="sval">$47.6M</div>
+          <div class="ssub">USD · Ene–Dic 2025</div>
+          <span class="stag stag-n">12 meses completo</span>
+        </div>
+        <div class="scard sg">
+          <div class="slbl">EBITDA 2025</div>
+          <div class="sval">$2.81M</div>
+          <div class="ssub">USD · 5.9% margen</div>
+          <span class="stag stag-g">↑ vs estimado</span>
+        </div>
+        <div class="scard sa">
+          <div class="slbl">Mix Familiar</div>
+          <div class="sval">11.3%</div>
+          <div class="ssub">Meta: 30%</div>
+          <span class="stag stag-a">Subexplotado</span>
+        </div>
+        <div class="scard sr">
+          <div class="slbl">Concentración</div>
+          <div class="sval">47.0%</div>
+          <div class="ssub">Calimex + Sanvi</div>
+          <span class="stag stag-r">Riesgo alto</span>
+        </div>
+        <div class="scard sn">
+          <div class="slbl">EBITDA Q1 2026</div>
+          <div class="sval">$609K</div>
+          <div class="ssub">USD · Ene–Mar 2026</div>
+          <span class="stag stag-g">3.9% margen</span>
+        </div>
+      </div>
+
+      <div class="g6040 mb4">
+        <div class="card">
+          <div class="card-hdr">
+            <div><div class="card-title">EBITDA mensual</div><div class="card-sub">USD · Ene 2025 – Mar 2026</div></div>
+            <span class="badge badge-g">15 meses</span>
+          </div>
+          <div class="card-body"><canvas id="c-ebitda"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Metas activas</div></div>
+          <div class="card-body-flush">
+            <div class="prog-item">
+              <div class="prog-h"><span class="prog-l">Mix Familiar</span><span class="prog-v" style="color:var(--amber)">11% → 30%</span></div>
+              <div class="prog-tr"><div class="prog-f" style="width:37%;background:var(--amber)"></div></div>
+              <div class="prog-ft"><span>Actual 11.3%</span><span>Meta 30%</span></div>
+            </div>
+            <div class="prog-item">
+              <div class="prog-h"><span class="prog-l">Diversificación clientes</span><span class="prog-v" style="color:var(--red)">47% → 35%</span></div>
+              <div class="prog-tr"><div class="prog-f" style="width:62%;background:var(--red)"></div></div>
+              <div class="prog-ft"><span>Actual 47%</span><span>Meta &lt;35%</span></div>
+            </div>
+            <div class="prog-item">
+              <div class="prog-h"><span class="prog-l">Margen global</span><span class="prog-v" style="color:var(--navy)">5.9% → 8%</span></div>
+              <div class="prog-tr"><div class="prog-f" style="width:74%;background:var(--navy)"></div></div>
+              <div class="prog-ft"><span>2025: 5.9%</span><span>Meta 8%</span></div>
+            </div>
+            <div class="prog-item">
+              <div class="prog-h"><span class="prog-l">Datos compras Alpha</span><span class="prog-v" style="color:var(--red)">0% → 100%</span></div>
+              <div class="prog-tr"><div class="prog-f" style="width:4%;background:var(--red)"></div></div>
+              <div class="prog-ft"><span>Sin consolidar</span><span>Osvaldo S1</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb4">
+        <div class="card-hdr">
+          <div class="card-title">Acciones prioritarias</div>
+          <button onclick="showPage('misiones')" style="font-size:11.5px;color:var(--navy);background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;">Ver misiones →</button>
+        </div>
+        <div id="qa-c"></div>
+      </div>
+
+      <div class="two-grid">
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Top 5 clientes</div><span class="badge badge-r">Riesgo concentración</span></div>
+          <div class="card-body-flush"><table class="tbl" id="t-hc"></table></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Top 5 SKUs · Cajas 2025</div><span class="badge badge-n">Comparte</span></div>
+          <div class="card-body-flush"><table class="tbl" id="t-hs"></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ MISIONES ══ -->
+    <div class="page" id="page-misiones">
+      <div class="ph"><div><div class="pt">Misiones DG</div><div class="ps">Haz clic en una misión para ver el plan paso a paso</div></div></div>
+
+      <div class="two-grid mb4">
+        <div>
+          <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--n600);margin-bottom:10px;display:flex;align-items:center;gap:6px">
+            <span style="width:7px;height:7px;background:var(--red);border-radius:50%;display:inline-block"></span>Prioridad alta</div>
+          <div id="m-hi"></div>
+        </div>
+        <div>
+          <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--n600);margin-bottom:10px;display:flex;align-items:center;gap:6px">
+            <span style="width:7px;height:7px;background:var(--navy);border-radius:50%;display:inline-block;opacity:.5"></span>Prioridad media</div>
+          <div id="m-md"></div>
+        </div>
+      </div>
+
+      <div class="card" id="m-detail">
+        <div class="card-hdr">
+          <div><div class="card-title" id="md-t">Selecciona una misión</div><div class="card-sub" id="md-s">Haz clic en cualquier misión de arriba</div></div>
+        </div>
+        <div class="step-list" id="md-steps">
+          <div style="padding:42px;text-align:center;color:var(--n400);font-size:12.5px;">Selecciona una misión para ver el plan</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ ALERTAS ══ -->
+    <div class="page" id="page-alertas">
+      <div class="ph"><div><div class="pt">Alertas activas</div><div class="ps">Situaciones que requieren atención o decisión</div></div></div>
+      <div style="display:flex;flex-direction:column;gap:11px">
+        <div class="alert-card ac-red" style="padding:16px 18px">
+          <div class="ac-ico" style="font-size:20px">⚠</div>
+          <div><div class="ac-title" style="font-size:14px;margin-bottom:4px">Concentración Calimex + Sanvi = 47%</div>
+          <div class="ac-desc" style="font-size:12px;line-height:1.65">Calimex $12.6M (33%) y Sanvi $5.3M (14%). Dos clientes = casi la mitad de la empresa. Baja del 20% en uno = $3.6M menos anual. <strong>Acción Q2 2026:</strong> desarrollar 3 clientes medianos.</div></div>
+        </div>
+        <div class="alert-card ac-amber" style="padding:16px 18px">
+          <div class="ac-ico" style="font-size:20px">→</div>
+          <div><div class="ac-title" style="font-size:14px;margin-bottom:4px">Familiar estancado — 11% sin moverse</div>
+          <div class="ac-desc" style="font-size:12px;line-height:1.65">Genera 12.3% margen vs 6.8% Comparte. Plano en ~$430K/mes durante todo 2025. El congelado actual no alcanza para escalar. <strong>Desbloqueador:</strong> reunión Director PepsiCo — subir congelado de 1.25 → 3.5 camiones/semana.</div></div>
+        </div>
+        <div class="alert-card ac-navy" style="padding:16px 18px">
+          <div class="ac-ico" style="font-size:20px">📊</div>
+          <div><div class="ac-title" style="font-size:14px;margin-bottom:4px">Datos de compras sin consolidar</div>
+          <div class="ac-desc" style="font-size:12px;line-height:1.65">Sin costo por SKU por proveedor no se puede calcular margen real ni detectar deterioro. Falta empresa de contado (Coca-Cola y otros). <strong>Responsable:</strong> Osvaldo Pizano — entregable semana 1.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ P&L ══ -->
+    <div class="page" id="page-pyl">
+      <div class="ph"><div><div class="pt">P&L Mensual</div><div class="ps">Estado de resultados · USD · TDC variable por cierre</div></div></div>
+
+      <div class="stats" style="grid-template-columns:repeat(4,1fr)">
+        <div class="scard sn"><div class="slbl">Ventas 2025</div><div class="sval">$47.6M</div><div class="ssub">Ene–Dic 2025</div></div>
+        <div class="scard sg"><div class="slbl">EBITDA 2025</div><div class="sval">$2.81M</div><div class="ssub">5.91% margen</div></div>
+        <div class="scard sn"><div class="slbl">Ventas Q1 2026</div><div class="sval">$15.6M</div><div class="ssub">Ene–Mar 2026</div></div>
+        <div class="scard sg"><div class="slbl">EBITDA Q1 2026</div><div class="sval">$609K</div><div class="ssub">3.9% margen</div></div>
+      </div>
+
+      <div class="two-grid mb4">
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Ventas mensuales 2025</div><div class="card-sub">USD por mes</div></div>
+          <div class="card-body"><canvas id="c-ventas-bar"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">EBITDA mensual 2025</div><div class="card-sub">USD — Margen %</div></div>
+          <div class="card-body"><canvas id="c-ebitda-bar"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card mb4">
+        <div class="card-hdr"><div class="card-title">Estado de Resultados · 2025 Acumulado</div><div class="card-sub">USD · TDC variable × cierre de mes</div></div>
+        <div class="card-body-flush">
+          <div class="pl-row pl-head"><span class="pl-label">Concepto</span><span class="pl-val">Acumulado USD</span><span class="pl-pct">% Ventas</span></div>
+          <div class="pl-row"><span class="pl-label">Ventas</span><span class="pl-val mono">$47,552,877</span><span class="pl-pct mono">100.0%</span></div>
+          <div class="pl-row"><span class="pl-label">Costo Directo</span><span class="pl-val mono tc-r">($41,121,719)</span><span class="pl-pct mono">86.5%</span></div>
+          <div class="pl-row"><span class="pl-label">Costo Indirecto</span><span class="pl-val mono tc-r">($1,654,580)</span><span class="pl-pct mono">3.5%</span></div>
+          <div class="pl-row pl-total"><span class="pl-label">Utilidad de Operación</span><span class="pl-val mono">$4,776,578</span><span class="pl-pct mono">10.0%</span></div>
+          <div class="pl-row"><span class="pl-label">Nómina</span><span class="pl-val mono">($1,058,662)</span><span class="pl-pct mono">2.2%</span></div>
+          <div class="pl-row"><span class="pl-label">Gastos Generales</span><span class="pl-val mono">($629,401)</span><span class="pl-pct mono">1.3%</span></div>
+          <div class="pl-row"><span class="pl-label">Servicios Fijos</span><span class="pl-val mono">($351,929)</span><span class="pl-pct mono">0.7%</span></div>
+          <div class="pl-row"><span class="pl-label">Gastos Financieros</span><span class="pl-val mono">($279,049)</span><span class="pl-pct mono">0.6%</span></div>
+          <div class="pl-row pl-ebitda"><span class="pl-label">EBITDA</span><span class="pl-val mono">$2,809,466</span><span class="pl-pct mono">5.91%</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr"><div class="card-title">Estado de Resultados · Q1 2026</div><div class="card-sub">Ene–Mar 2026 · USD</div></div>
+        <div class="card-body-flush">
+          <div class="pl-row pl-head"><span class="pl-label">Concepto</span><span class="pl-val">ENERO</span><span class="pl-val">FEBRERO</span><span class="pl-val">MARZO</span><span class="pl-pct">ACUM</span></div>
+          <div class="pl-row"><span class="pl-label">Ventas</span><span class="pl-val mono">$5.11M</span><span class="pl-val mono">$4.83M</span><span class="pl-val mono">$5.64M</span><span class="pl-pct mono tc-n">$15.58M</span></div>
+          <div class="pl-row"><span class="pl-label">Costo Directo</span><span class="pl-val mono">91.0%</span><span class="pl-val mono">90.1%</span><span class="pl-val mono">89.6%</span><span class="pl-pct mono">90.2%</span></div>
+          <div class="pl-row"><span class="pl-label">Margen Bruto</span><span class="pl-val mono">8.95%</span><span class="pl-val mono">9.87%</span><span class="pl-val mono">10.38%</span><span class="pl-pct mono tc-g">9.75%</span></div>
+          <div class="pl-row"><span class="pl-label">Gastos Totales</span><span class="pl-val mono">3.3%</span><span class="pl-val mono">3.8%</span><span class="pl-val mono">3.6%</span><span class="pl-pct mono">3.6%</span></div>
+          <div class="pl-row pl-ebitda"><span class="pl-label">EBITDA</span><span class="pl-val mono tc-g">$165K</span><span class="pl-val mono tc-g">$170K</span><span class="pl-val mono tc-g">$274K</span><span class="pl-pct mono tc-g">$609K</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ FLUJO ══ -->
+    <div class="page" id="page-flujo">
+      <div class="ph"><div><div class="pt">Flujo de Caja</div><div class="ps">Q1 2026 · MXN · Operación real Matamoros</div></div></div>
+
+      <div class="stats" style="grid-template-columns:repeat(4,1fr)">
+        <div class="scard sn"><div class="slbl">Cobranza Ene</div><div class="sval">$79.0M</div><div class="ssub">MXN · MABED+FORMEXA</div></div>
+        <div class="scard sn"><div class="slbl">Cobranza Feb</div><div class="sval">$80.0M</div><div class="ssub">MXN</div></div>
+        <div class="scard sg"><div class="slbl">Cobranza Mar</div><div class="sval">$88.4M</div><div class="ssub">MXN · mejor del trim.</div></div>
+        <div class="scard"><div class="slbl">Saldo Mar</div><div class="sval">$341K</div><div class="ssub">MXN · caja final</div></div>
+      </div>
+
+      <div class="card mb4">
+        <div class="card-hdr"><div class="card-title">Cobranza vs Pagos Q1 2026</div><div class="card-sub">MXN</div></div>
+        <div class="card-body"><canvas id="c-flujo"></canvas></div>
+      </div>
+
+      <div class="two-grid">
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Desglose cobranza Q1</div></div>
+          <div class="card-body-flush">
+            <table class="tbl">
+              <thead><tr><th>Concepto</th><th>Enero</th><th>Febrero</th><th>Marzo</th></tr></thead>
+              <tbody>
+                <tr><td class="tc-n" style="font-weight:600">MABED / Dos Fronteras</td><td class="mono">$78.9M</td><td class="mono">$80.0M</td><td class="mono">$87.7M</td></tr>
+                <tr><td>Formexa (intercompañía)</td><td class="mono">$58K</td><td class="mono">$50K</td><td class="mono">$51K</td></tr>
+                <tr><td>Dev. Monarrez</td><td class="mono">$44K</td><td class="mono">—</td><td class="mono">$280K</td></tr>
+                <tr><td>Otros ingresos</td><td class="mono">—</td><td class="mono">—</td><td class="mono">$400K</td></tr>
+                <tr style="background:var(--navy-bg)"><td class="tc-n" style="font-weight:700">Total cobranza</td><td class="mono tc-n">$79.0M</td><td class="mono tc-n">$80.0M</td><td class="mono tc-n">$88.4M</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Top proveedores pagados</div><div class="card-sub">MXN · Marzo 2026</div></div>
+          <div class="card-body-flush">
+            <table class="tbl">
+              <thead><tr><th>Proveedor</th><th>Monto</th></tr></thead>
+              <tbody>
+                <tr><td class="tc-r">Grupo Monarrez</td><td class="mono tc-r">($60.9M)</td></tr>
+                <tr><td>Loma Capital (Mexibotanas)</td><td class="mono">($6.6M)</td></tr>
+                <tr><td>Alberto Garza Ramos</td><td class="mono">($4.9M)</td></tr>
+                <tr><td>I-Mart Vending</td><td class="mono">($3.9M)</td></tr>
+                <tr><td>Más Bodega y Logística</td><td class="mono">($4.9M)</td></tr>
+                <tr><td>SUTIREY</td><td class="mono">($1.4M)</td></tr>
+                <tr><td>Etiquetas + 3PL</td><td class="mono">($1.1M)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ MÁRGENES ══ -->
+    <div class="page" id="page-margenes">
+      <div class="ph"><div><div class="pt">Márgenes</div><div class="ps">Bruto por línea · Datos Ene–Feb 2026</div></div></div>
+
+      <div class="card mb4">
+        <div class="card-hdr"><div class="card-title">Margen bruto por línea</div><div class="card-sub">Otros/Bebidas 2.8× más que Comparte</div></div>
+        <div class="card-body">
+          <div class="mg">
+            <div class="mt mn"><div class="mt-p">5.9%</div><div class="mt-n">Global 2025</div><div class="mt-s">EBITDA anual</div></div>
+            <div class="mt mr"><div class="mt-p">6.8%</div><div class="mt-n">Comparte</div><div class="mt-s">73% del volumen</div></div>
+            <div class="mt mgg"><div class="mt-p">11.9%</div><div class="mt-n">Familiar</div><div class="mt-s">8% del volumen</div></div>
+            <div class="mt"><div class="mt-p">19.0%</div><div class="mt-n">Otros / Bebidas</div><div class="mt-s">Mejor margen</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-grid">
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Margen bruto por línea</div></div>
+          <div class="card-body"><canvas id="c-mg"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Simulador — Familiar 11% → 30%</div></div>
+          <div class="card-body">
+            <div class="sim mb4">
+              <div class="sim-l">Hoy — Familiar 11%</div>
+              <div class="sim-v">~$234K <span>USD / mes EBITDA est.</span></div>
+            </div>
+            <div class="sim sg mb4">
+              <div class="sim-l">Meta — Familiar 30%</div>
+              <div class="sim-v">+$50–80K <span>USD adicionales / mes</span></div>
+            </div>
+            <div style="font-size:11.5px;color:var(--n600);line-height:1.65;padding:11px 13px;background:var(--n100);border-radius:7px;">
+              Sin cambiar el volumen total. Solo rebalancear el mix de lo que se compra. La negociación con PepsiCo es el único paso que lo desbloquea.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ VENTAS ══ -->
+    <div class="page" id="page-ventas">
+      <div class="ph"><div><div class="pt">Ventas</div><div class="ps">Evolución mensual · 2025 completo</div></div></div>
+
+      <div class="stats" style="grid-template-columns:repeat(4,1fr)">
+        <div class="scard sn"><div class="slbl">Mejor mes</div><div class="sval">$4.83M</div><div class="ssub">Noviembre 2025</div></div>
+        <div class="scard"><div class="slbl">Mes más bajo</div><div class="sval">$2.90M</div><div class="ssub">Febrero 2025</div></div>
+        <div class="scard sg"><div class="slbl">Pico cajas</div><div class="sval">143K</div><div class="ssub">Agosto 2025</div></div>
+        <div class="scard"><div class="slbl">Crecimiento</div><div class="sval">+34%</div><div class="ssub">Ene → Oct 2025</div></div>
+      </div>
+
+      <div class="two-grid mb4">
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Ventas USD por mes · 2025</div></div>
+          <div class="card-body"><canvas id="c-vb"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Comparte vs Familiar · USD</div><div class="card-sub">Familiar plano — brecha creciendo</div></div>
+          <div class="card-body"><canvas id="c-cf" style="max-height:190px!important"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr"><div class="card-title">Mix por línea · Ventas históricas</div></div>
+        <div class="card-body" style="display:flex;align-items:center;gap:28px;flex-wrap:wrap">
+          <div style="flex:1;min-width:160px"><canvas id="c-dn"></canvas></div>
+          <div style="flex:1;min-width:140px;display:flex;flex-direction:column;gap:8px">
+            <div class="bar-row"><span style="font-size:12px;color:var(--n600);width:80px">Sabritas</span><div class="bar-bg"><div class="bar-fg" style="width:74%;background:var(--navy)"></div></div><span class="bar-l">74%</span></div>
+            <div class="bar-row"><span style="font-size:12px;color:var(--n600);width:80px">Otros</span><div class="bar-bg"><div class="bar-fg" style="width:15%;background:var(--n600)"></div></div><span class="bar-l">15%</span></div>
+            <div class="bar-row"><span style="font-size:12px;color:var(--n600);width:80px">Bebidas</span><div class="bar-bg"><div class="bar-fg" style="width:7%;background:var(--n400)"></div></div><span class="bar-l">7%</span></div>
+            <div class="bar-row"><span style="font-size:12px;color:var(--n600);width:80px">Barcel</span><div class="bar-bg"><div class="bar-fg" style="width:4%;background:var(--n200)"></div></div><span class="bar-l">4%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ CLIENTES ══ -->
+    <div class="page" id="page-clientes">
+      <div class="ph"><div><div class="pt">Clientes</div><div class="ps">Concentración y perfil · Ene–Oct 2025</div></div></div>
+
+      <div class="stats" style="grid-template-columns:repeat(4,1fr)">
+        <div class="scard sr"><div class="slbl">Calimex</div><div class="sval">$12.6M</div><div class="ssub">33.1% del total</div></div>
+        <div class="scard sr"><div class="slbl">Sanvi</div><div class="sval">$5.3M</div><div class="ssub">13.9% del total</div></div>
+        <div class="scard sa"><div class="slbl">Concentración top 2</div><div class="sval">47.0%</div><div class="ssub">Meta: &lt;35%</div></div>
+        <div class="scard"><div class="slbl">Clientes activos</div><div class="sval">50+</div><div class="ssub">Con historial 2025</div></div>
+      </div>
+
+      <div class="card mb4">
+        <div class="card-hdr"><div class="card-title">Ventas por cliente · Top 10</div><div class="card-sub">Rojo = riesgo · Ámbar = potencial desarrollo</div></div>
+        <div class="card-body"><canvas id="c-cl" style="max-height:255px!important"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr"><div class="card-title">Detalle top 10</div></div>
+        <div class="card-body-flush"><table class="tbl" id="t-cf"></table></div>
+      </div>
+    </div>
+
+    <!-- ══ PRODUCTOS ══ -->
+    <div class="page" id="page-productos">
+      <div class="ph"><div><div class="pt">Productos</div><div class="ps">Top SKUs · Ene–Oct 2025</div></div></div>
+
+      <div class="stats" style="grid-template-columns:repeat(4,1fr)">
+        <div class="scard"><div class="slbl">SKUs Comparte</div><div class="sval">24</div><div class="ssub">6.8% margen bruto</div></div>
+        <div class="scard sg"><div class="slbl">SKUs Familiar</div><div class="sval">8</div><div class="ssub">11.9% margen bruto</div></div>
+        <div class="scard sn"><div class="slbl">SKU #1</div><div class="sval">52.6K</div><div class="ssub">Cheetos Flaming Hot</div></div>
+        <div class="scard sg"><div class="slbl">Mejor Familiar</div><div class="sval">16.3K</div><div class="ssub">Paquetaxo Azul</div></div>
+      </div>
+
+      <div class="two-grid">
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Top 10 Comparte</div><span class="badge badge-n">6.8% margen</span></div>
+          <div class="card-body-flush"><table class="tbl" id="t-co"></table></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Top Familiar</div><span class="badge badge-g">11.9% · 1.8× Comparte</span></div>
+          <div class="card-body-flush"><table class="tbl" id="t-fa"></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ CARGAR ══ -->
+    <div class="page" id="page-cargar">
+      <div class="ph"><div><div class="pt">Cargar datos</div><div class="ps">Osvaldo y Raúl actualizan aquí mensualmente</div></div></div>
+
+      <div class="upload-zone" onclick="document.getElementById('fi').click()">
+        <div class="uz-ico">📊</div>
+        <div class="uz-t">Sube el cierre mensual</div>
+        <div class="uz-s">Arrastra o selecciona el Excel de Alpha · .xlsx, .xls, .csv</div>
+        <input type="file" id="fi" style="display:none" accept=".xlsx,.xls,.csv" onchange="handleUp(event)">
+      </div>
+
+      <div class="card mb4">
+        <div class="card-hdr"><div class="card-title">Prioridad de carga</div></div>
+        <div class="card-body-flush">
+          <table class="tbl">
+            <thead><tr><th>Prioridad</th><th>Archivo</th><th>Contenido</th><th>Responsable</th></tr></thead>
+            <tbody>
+              <tr><td><span class="badge badge-r">1 · Urgente</span></td><td>Compras Alpha</td><td>SKU / costo / mes / proveedor Ene 2025→</td><td>Osvaldo</td></tr>
+              <tr><td><span class="badge badge-r">2 · Urgente</span></td><td>Compras contado</td><td>Coca-Cola y otros</td><td>Empresa contado</td></tr>
+              <tr><td><span class="badge badge-a">3</span></td><td>Cierre Abr 2026</td><td>Ventas cliente y SKU</td><td>Raúl</td></tr>
+              <tr><td><span class="badge badge-a">4</span></td><td>Estado de resultados</td><td>EBITDA mensual completo</td><td>Raúl</td></tr>
+              <tr><td><span class="badge" style="background:var(--n200);color:var(--n600)">5</span></td><td>Cuentas por cobrar</td><td>Saldo por cliente · días cartera</td><td>Osvaldo</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr"><div class="card-title">Historial de cargas</div></div>
+        <div class="card-body-flush">
+          <table class="tbl">
+            <thead><tr><th>Archivo</th><th>Tipo</th><th>Período</th><th>Estado</th></tr></thead>
+            <tbody id="t-up">
+              <tr><td>Financieros ACUM 2025–2026</td><td>P&L completo</td><td>Ene 2025–Mar 2026</td><td><span class="badge badge-g">✓ Activo</span></td></tr>
+              <tr><td>Flujo de Efectivo 1er Trim</td><td>Flujo caja MXN</td><td>Ene–Mar 2026</td><td><span class="badge badge-g">✓ Activo</span></td></tr>
+              <tr><td>Volúmenes Históricos</td><td>Ventas cliente/SKU</td><td>Ene–Oct 2025</td><td><span class="badge badge-g">✓ Activo</span></td></tr>
+              <tr><td>Ventas Comparte &amp; Familiar</td><td>Márgenes</td><td>Ene–Feb 2026</td><td><span class="badge badge-g">✓ Activo</span></td></tr>
+              <tr><td>Compras Alpha</td><td>—</td><td>—</td><td><span class="badge badge-r">⚠ Urgente</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /layout -->
+
+<!-- BOTTOM NAV -->
+<div class="bnav">
+  <div class="bnav-inner">
+    <div class="bni active" id="bni-inicio" onclick="showPage('inicio')"><div class="bni-ic">⌂</div><div class="bni-lbl">Inicio</div></div>
+    <div class="bni" id="bni-misiones" onclick="showPage('misiones')"><div class="bni-ic">◎</div><div class="bni-lbl">Misiones</div></div>
+    <div class="bni" id="bni-pyl" onclick="showPage('pyl')"><div class="bni-ic">$</div><div class="bni-lbl">P&L</div></div>
+    <div class="bni" id="bni-ventas" onclick="showPage('ventas')"><div class="bni-ic">↑</div><div class="bni-lbl">Ventas</div></div>
+    <div class="bni" id="bni-cargar" onclick="showPage('cargar')"><div class="bni-ic">↑</div><div class="bni-lbl">Datos</div></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-w" id="modal">
+  <div class="modal">
+    <div class="modal-t">Registrar archivo</div>
+    <div class="modal-s">Confirma el tipo para procesarlo correctamente.</div>
+    <div class="field"><label>Archivo</label><input id="m-n" readonly></div>
+    <div class="field"><label>Tipo</label>
+      <select id="m-t">
+        <option>Cierre mensual de ventas</option>
+        <option>Estado de resultados</option>
+        <option>Compras por proveedor</option>
+        <option>Flujo de caja</option>
+        <option>Inventario por SKU</option>
+        <option>Cuentas por cobrar</option>
+        <option>Otro</option>
+      </select>
+    </div>
+    <div class="field"><label>Mes</label><input id="m-m" placeholder="Ej: Abril 2026"></div>
+    <div class="modal-acts">
+      <button class="btn-cancel" onclick="document.getElementById('modal').classList.remove('op')">Cancelar</button>
+      <button class="btn-confirm" onclick="confirmUp()">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──
+const MES12=['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
+// 2025 real P&L data
+const VTA25=[3046951,2898448,3412595,3451317,3934369,3828771,4670391,4695872,4637390,4832552,3863315,4280906];
+const EBI25=[253617,241979,286275,298746,233943,146470,263986,298917,251511,243624,152182,138217];
+const MAR25=[0.0832,0.0835,0.0839,0.0866,0.0595,0.0383,0.0565,0.0637,0.0542,0.0504,0.0394,0.0323];
+// 2025 Ene-Oct ventas históricas
+const VTA10=[3021803,2867640,3336598,3262824,3896928,3789875,4596832,4559479,4581899,4047721];
+const CAJ=[83206,80237,94193,99035,118316,120042,136293,142836,131923,119434];
+const CVT=[2336127,2250519,2442775,2202248,2772323,2499842,3302879,3171344,3250948,2825585];
+const FVT=[494170,392545,532954,472560,416430,423744,456770,383815,435757,429741];
+// Q1 2026
+const COB=[78976057,80007748,88426476];
+const PAG=[79610377,79926645,87891452];
+// Clients
+const CLI=[
+  {n:'Calimex Distribution',u:12583634,p:33.1,r:'r'},
+  {n:'Sanvi Distributors LLC',u:5262592,p:13.9,r:'r'},
+  {n:'XOFYA',u:1565784,p:4.1,r:'a'},
+  {n:'Surtimex LLC',u:1299357,p:3.4,r:'a'},
+  {n:'Escobar Distribution',u:1281474,p:3.4,r:'a'},
+  {n:'CCS58 Import',u:1035368,p:2.7,r:''},
+  {n:'MDR Distribution LLC',u:969089,p:2.6,r:''},
+  {n:'Mercamex',u:964314,p:2.5,r:''},
+  {n:'Abarrotes del Sur',u:905486,p:2.4,r:''},
+  {n:'Mazuma Trading Co.',u:756976,p:2.0,r:''},
+];
+const CSK=[
+  {n:'Cheetos Flaming Hot 20/120gr',c:52621},
+  {n:'Tostipack 25/57gr',c:49655},
+  {n:'Churrumais Limón 20/185gr',c:43527},
+  {n:'Rancherito Grande 23/145gr',c:42954},
+  {n:'Receta Crujiente 30/100gr',c:41571},
+  {n:'Tostito Verde 22/175gr',c:35639},
+  {n:'Dorito Nacho 23/170gr',c:35152},
+  {n:'Sabritones 10/160gr',c:34327},
+  {n:'Tostito Flame 22/175gr',c:32412},
+  {n:'Cheeto Colmillo 19/100gr',c:27072},
+];
+const FSK=[
+  {n:'Paquetaxo Azul 13/230gr',c:16333,u:576861},
+  {n:'Paquetaxo Verde 13/220gr',c:13761,u:484406},
+  {n:'Paquetaxo Morado 13/230gr',c:10813,u:382979},
+  {n:'Paquetaxo Morado 13/220gr',c:9871,u:348260},
+  {n:'Dorito Incognita 20/225gr',c:6984,u:380062},
+  {n:'Dorito Pizzerola 20/223gr',c:6606,u:358228},
+  {n:'Dorito Flame 20/220gr',c:6265,u:340669},
+  {n:'Paquetaxo Flame 13/230gr',c:5274,u:184843},
+];
+const MSN=[
+  {id:'a',hi:true,str:'ms-r',t:'Escalar Familiar de 11% a 30%',d:'Margen 1.8× mayor. Mismo volumen, mejor mix = +$50–80K/mes sin cambiar nada más.',imp:'+$50–80K/mes',
+   st:[
+     {t:'Preparar análisis Comparte vs Familiar',d:'Margen 6.8% vs 12.3%, volumen mensual, impacto EBITDA. Llevar en PDF.',tl:'Esta semana'},
+     {t:'Agendar reunión con Director PepsiCo',d:'A través de Charly. Director, no rep. Argumento: subir congelado de 1.25 → 3.5 camiones/semana.',tl:'Esta semana'},
+     {t:'Confirmar demanda con Benjamín',d:'Antes de comprometer volumen, verificar que EE.UU. soporte el incremento.',tl:'Paralelo'},
+     {t:'Presentar propuesta de volumen',d:'Compromiso de compra a cambio de disponibilidad garantizada.',tl:'Reunión PepsiCo'},
+     {t:'Medir % Familiar mes siguiente',d:'Si sube a 15%+ es señal verde.',tl:'Mes siguiente'},
+   ]},
+  {id:'b',hi:true,str:'ms-r',t:'Negociar mejores condiciones de compra',d:'Con refinanciamiento Banbajío, pago de contado a cambio de descuento = $740K–1.1M/año.',imp:'$740K–1.1M/año',
+   st:[
+     {t:'Obtener reporte de compras de Osvaldo',d:'Costo por SKU por proveedor mes a mes desde Alpha.',tl:'Semana 1'},
+     {t:'Ordenar proveedores por volumen anual',d:'PepsiCo, Bimbo, Peñafiel, Clamato. Mayor volumen = mayor palanca.',tl:'Con datos'},
+     {t:'Calcular ahorro por pago contado',d:'2–3% descuento × $47M = $940K–$1.4M. Costo financiero Banbajío 15% < descuento obtenido.',tl:'Análisis'},
+     {t:'Reunión top 3 proveedores',d:'Propuesta concreta: "si pagamos en X días, ¿qué descuento nos das?"',tl:'Q2 2026'},
+     {t:'Medir costo promedio SKU mes a mes',d:'Si baja, el margen global sube directamente.',tl:'Mensual'},
+   ]},
+  {id:'c',hi:true,str:'ms-r',t:'Consolidar datos de compras',d:'Sin costo real por SKU no se puede medir margen real ni detectar deterioro.',imp:'Base del sistema',
+   st:[
+     {t:'Osvaldo exporta compras de Alpha',d:'SKU / proveedor / cantidad / costo / mes desde Ene 2025.',tl:'Semana 1'},
+     {t:'Datos empresa que compra de contado',d:'Coca-Cola y otros. Seguimiento a los 3 días si no responden.',tl:'Esta semana'},
+     {t:'Consolidar en un archivo',d:'Sabeamex Alpha + empresa contado. Mismo formato que ventas históricas.',tl:'Semana 2'},
+     {t:'Calcular margen real por SKU',d:'Identificar los 5 con menor margen — ahí va la negociación.',tl:'Con datos'},
+   ]},
+  {id:'d',hi:false,str:'ms-n',t:'Reducir concentración Calimex/Sanvi a <35%',d:'Desarrollar 3–5 clientes medianos para distribuir riesgo.',imp:'Riesgo –12pp',
+   st:[
+     {t:'Identificar clientes con potencial',d:'XOFYA $1.6M, Surtimex $1.3M, Escobar $1.3M, CCS58 $1M, MDR $969K.',tl:'Esta semana'},
+     {t:'Analizar qué compra y qué no',d:'Con ventas por SKU por cliente — detectar gaps de surtido.',tl:'Con datos Alpha'},
+     {t:'Llamar con propuesta concreta',d:'No preguntar cómo están. Llevar oferta: SKU, condición, volumen.',tl:'Q2 2026'},
+     {t:'Medir % mensual Calimex+Sanvi',d:'Meta: <40% fin 2026, <35% en 2027.',tl:'Mensual'},
+   ]},
+  {id:'e',hi:false,str:'ms-n',t:'Expandir categoría Otros / Bebidas',d:'16–19% margen — el mejor del negocio. Ya hay $5.6M histórico.',imp:'16–19% margen',
+   st:[
+     {t:'Mapear Otros actual',d:'Topo Chico, Jumex, abarrotes. Cuáles rotan bien vs esporádicos.',tl:'Esta semana'},
+     {t:'Buscar proveedores directos',d:'Peñafiel y Clamato ya los tienes. ¿Hay otros para bajar costo?',tl:'Q2 2026'},
+     {t:'Proponer a Calimex y XOFYA',d:'Llevar propuesta concreta. La categoría se vende sola en tiendas hispanas.',tl:'Q2 2026'},
+   ]},
+  {id:'f',hi:false,str:'ms-n',t:'Completar base de datos del dashboard',d:'Falta Abril 2026. Con eso el análisis cubre 16 meses continuos.',imp:'Datos completos',
+   st:[
+     {t:'Raúl exporta Abril 2026',d:'Mismo formato del histórico cargado.',tl:'Esta semana'},
+     {t:'Subir en Cargar datos',d:'Arrastra → confirma tipo → queda registrado.',tl:'Cuando llegue'},
+   ]},
+];
+
+// ── UTILS ──
+const fmt=n=>n>=1e6?'$'+(n/1e6).toFixed(1)+'M':n>=1e3?'$'+(n/1e3).toFixed(0)+'K':'$'+n;
+const fmtF=n=>'$'+n.toLocaleString('en-US');
+const cm=n=>n.toLocaleString('en-US');
+const N='#0f2140',R='#B21117',G='#1A6B3C',A='#B85C00',N4='#BCBAB3';
+const GC='rgba(0,0,0,0.04)',BD=[3,3];
+
+Chart.defaults.font.family="'DM Sans',sans-serif";
+Chart.defaults.font.size=11;
+Chart.defaults.color='#BCBAB3';
+Chart.defaults.plugins.legend.display=false;
+
+// ── TABLES ──
+function buildTables(){
+  // Home top 5 clients
+  const hc=document.getElementById('t-hc');
+  hc.innerHTML='<thead><tr><th>#</th><th>Cliente</th><th>USD</th></tr></thead><tbody>';
+  CLI.slice(0,5).forEach((c,i)=>{
+    const cl=c.r==='r'?'tc-r':c.r==='a'?'tc-n':'';
+    hc.innerHTML+=`<tr><td class="mono tc-m">0${i+1}</td><td class="${cl}">${c.n}</td><td class="mono ${cl}">${fmtF(c.u)}</td></tr>`;
+  });
+  hc.innerHTML+='</tbody>';
+
+  // Home top 5 SKUs
+  const hs=document.getElementById('t-hs');
+  hs.innerHTML='<thead><tr><th>#</th><th>SKU</th><th>Cajas</th></tr></thead><tbody>';
+  CSK.slice(0,5).forEach((s,i)=>{
+    hs.innerHTML+=`<tr><td class="mono tc-m">0${i+1}</td><td>${s.n}</td><td class="mono">${cm(s.c)}</td></tr>`;
+  });
+  hs.innerHTML+='</tbody>';
+
+  // Clients full
+  const cf=document.getElementById('t-cf');
+  cf.innerHTML='<thead><tr><th>#</th><th>Cliente</th><th>USD hist.</th><th>% total</th></tr></thead><tbody>';
+  CLI.forEach((c,i)=>{
+    const cl=c.r==='r'?'tc-r':c.r==='a'?'tc-n':'';
+    const bc=c.r==='r'?R:c.r==='a'?A:N;
+    cf.innerHTML+=`<tr><td class="mono tc-m">${String(i+1).padStart(2,'0')}</td><td class="${cl}">${c.n}</td><td class="mono ${cl}">${fmtF(c.u)}</td><td><div class="bar-row"><div class="bar-bg"><div class="bar-fg" style="width:${c.p/35*100}%;background:${bc}"></div></div><span class="bar-l ${cl}">${c.p}%</span></div></td></tr>`;
+  });
+  cf.innerHTML+='</tbody>';
+
+  // Comparte
+  const tc=document.getElementById('t-co');
+  tc.innerHTML='<thead><tr><th>#</th><th>SKU</th><th>Cajas</th></tr></thead><tbody>';
+  CSK.forEach((s,i)=>{tc.innerHTML+=`<tr><td class="mono tc-m">${String(i+1).padStart(2,'0')}</td><td>${s.n}</td><td class="mono">${cm(s.c)}</td></tr>`;});
+  tc.innerHTML+='</tbody>';
+
+  // Familiar
+  const tf=document.getElementById('t-fa');
+  tf.innerHTML='<thead><tr><th>#</th><th>SKU</th><th>Cajas</th><th>USD</th></tr></thead><tbody>';
+  FSK.forEach((s,i)=>{tf.innerHTML+=`<tr><td class="mono tc-m">${String(i+1).padStart(2,'0')}</td><td>${s.n}</td><td class="mono">${cm(s.c)}</td><td class="mono tc-g">${fmt(s.u)}</td></tr>`;});
+  tf.innerHTML+='</tbody>';
+
+  // Quick actions
+  const qa=document.getElementById('qa-c');
+  MSN.filter(m=>m.hi).forEach(m=>{
+    qa.innerHTML+=`<div class="qa-row"><div class="qa-dot" style="background:var(--red)"></div><div class="qa-b"><div class="qa-t">${m.t}</div><div class="qa-s">Próximo: ${m.st[0].t} · ${m.st[0].tl}</div></div><button class="qa-l" onclick="showPage('misiones');setTimeout(()=>showDetail('${m.id}'),50)">Ver plan →</button></div>`;
+  });
+}
+
+// ── MISSIONS ──
+function buildMissions(){
+  const hi=document.getElementById('m-hi'),md=document.getElementById('m-md');
+  MSN.forEach(m=>{
+    const el=document.createElement('button');
+    el.className='mc';el.id='mc-'+m.id;
+    el.innerHTML=`<div class="mc-stripe ${m.str}"></div><div class="mc-chk" id="ck-${m.id}"></div><div class="mc-b"><div class="mc-t">${m.t}</div><div class="mc-d">${m.d}</div></div><div class="mc-r"><span class="badge ${m.hi?'badge-r':'badge-n'}">${m.hi?'Alta':'Media'}</span><span class="mc-imp">${m.imp}</span></div>`;
+    el.addEventListener('click',()=>showDetail(m.id));
+    (m.hi?hi:md).appendChild(el);
+  });
+}
+
+function showDetail(id){
+  const m=MSN.find(x=>x.id===id);if(!m)return;
+  document.querySelectorAll('.mc').forEach(c=>c.classList.remove('sel'));
+  const mc=document.getElementById('mc-'+id);if(mc)mc.classList.add('sel');
+  document.getElementById('md-t').textContent=m.t;
+  document.getElementById('md-s').textContent=m.st.length+' pasos · '+m.imp;
+  const c=document.getElementById('md-steps');c.innerHTML='';
+  m.st.forEach((s,i)=>{
+    const d=document.createElement('div');
+    d.className='step-item'+(i===0?' sa':'');
+    d.innerHTML=`<div class="step-l"><div class="step-num">${i+1}</div>${i<m.st.length-1?'<div class="step-connector"></div>':''}</div><div class="step-body"><div class="step-t">${s.t}</div><div class="step-d">${s.d}</div><span class="badge" style="background:var(--n200);color:var(--n600);margin-top:6px;display:inline-block">${s.tl}</span></div>`;
+    c.appendChild(d);
+  });
+  document.getElementById('m-detail').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ── CHARTS ──
+function buildCharts(){
+  const grd={color:GC};
+  const yf=v=>fmt(v),pf=v=>v.toFixed(1)+'%';
+
+  // EBITDA 15 meses
+  const mes15=['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC','E26','F26','M26'];
+  const ebi15=[...EBI25,165256,170498,274159];
+  const cols15=mes15.map((_,i)=>i>=12?G:'rgba(15,33,64,0.45)');
+  cols15[12]=cols15[13]=G;cols15[14]=G;
+
+  new Chart(document.getElementById('c-ebitda'),{
+    type:'bar',
+    data:{labels:mes15,datasets:[{data:ebi15,backgroundColor:cols15,borderRadius:4,borderSkipped:false}]},
+    options:{responsive:true,plugins:{tooltip:{callbacks:{label:c=>' '+fmt(c.raw)}}},scales:{y:{grid:grd,ticks:{callback:yf},border:{dash:BD}},x:{grid:{display:false}}}}
+  });
+
+  // Ventas 2025
+  new Chart(document.getElementById('c-ventas-bar'),{
+    type:'bar',
+    data:{labels:MES12,datasets:[{data:VTA25,backgroundColor:VTA25.map((_,i)=>i>=6?N:'rgba(15,33,64,0.35)'),borderRadius:4,borderSkipped:false}]},
+    options:{responsive:true,plugins:{tooltip:{callbacks:{label:c=>' '+fmtF(c.raw)}}},scales:{y:{grid:grd,ticks:{callback:yf},border:{dash:BD}},x:{grid:{display:false}}}}
+  });
+
+  // EBITDA bar 2025
+  new Chart(document.getElementById('c-ebitda-bar'),{
+    type:'bar',
+    data:{labels:MES12,datasets:[{data:EBI25,backgroundColor:EBI25.map(v=>v>250000?G:'rgba(26,107,60,0.45)'),borderRadius:4,borderSkipped:false}]},
+    options:{responsive:true,plugins:{tooltip:{callbacks:{label:c=>' '+fmt(c.raw)+' · '+((c.raw/VTA25[c.dataIndex])*100).toFixed(1)+'%'}}},scales:{y:{grid:grd,ticks:{callback:yf},border:{dash:BD}},x:{grid:{display:false}}}}
+  });
+
+  // Ventas 10 meses
+  new Chart(document.getElementById('c-vb'),{
+    type:'bar',
+    data:{labels:MES12.slice(0,10),datasets:[{data:VTA10,backgroundColor:N,borderRadius:4,borderSkipped:false}]},
+    options:{responsive:true,plugins:{tooltip:{callbacks:{label:c=>' '+fmtF(c.raw)}}},scales:{y:{grid:grd,ticks:{callback:yf},border:{dash:BD}},x:{grid:{display:false}}}}
+  });
+
+  // CF stacked
+  new Chart(document.getElementById('c-cf'),{
+    type:'bar',
+    data:{labels:MES12.slice(0,10),datasets:[
+      {label:'Comparte',data:CVT,backgroundColor:N,borderRadius:2,stack:'s'},
+      {label:'Familiar',data:FVT,backgroundColor:G,borderRadius:2,stack:'s'},
+    ]},
+    options:{responsive:true,plugins:{legend:{display:true,position:'bottom',labels:{font:{size:11},padding:12}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${fmt(c.raw)}`}}},scales:{y:{stacked:true,grid:grd,ticks:{callback:yf},border:{dash:BD}},x:{stacked:true,grid:{display:false}}}}
+  });
+
+  // Donut
+  new Chart(document.getElementById('c-dn'),{
+    type:'doughnut',
+    data:{labels:['Sabritas','Otros','Bebidas','Barcel'],datasets:[{data:[74,15,7,4],backgroundColor:[N,'rgba(15,33,64,.55)','rgba(15,33,64,.3)','rgba(15,33,64,.15)'],borderWidth:2,borderColor:'#fff',hoverOffset:3}]},
+    options:{cutout:'62%',plugins:{legend:{display:true,position:'bottom',labels:{font:{size:11},padding:10}},tooltip:{callbacks:{label:c=>` ${c.label}: ${c.raw}%`}}}}
+  });
+
+  // Margenes
+  new Chart(document.getElementById('c-mg'),{
+    type:'bar',
+    data:{labels:['Comparte','Familiar','Global','Otros/Beb.'],datasets:[{data:[6.8,11.9,5.9,19.0],backgroundColor:[R,G,N,'rgba(15,33,64,.5)'],borderRadius:5,borderSkipped:false}]},
+    options:{responsive:true,plugins:{tooltip:{callbacks:{label:c=>` ${c.raw}% margen`}}},scales:{y:{max:24,grid:grd,ticks:{callback:v=>v+'%'},border:{dash:BD}},x:{grid:{display:false}}}}
+  });
+
+  // Clientes
+  new Chart(document.getElementById('c-cl'),{
+    type:'bar',
+    data:{labels:CLI.map(c=>c.n.length>22?c.n.slice(0,20)+'…':c.n),datasets:[{data:CLI.map(c=>c.u),backgroundColor:CLI.map(c=>c.r==='r'?R:c.r==='a'?A:N),borderRadius:3,borderSkipped:false}]},
+    options:{indexAxis:'y',responsive:true,plugins:{tooltip:{callbacks:{label:c=>' '+fmtF(c.raw)}}},scales:{x:{grid:grd,ticks:{callback:v=>fmt(v)},border:{dash:BD}},y:{grid:{display:false}}}}
+  });
+
+  // Flujo
+  new Chart(document.getElementById('c-flujo'),{
+    type:'bar',
+    data:{labels:['Enero','Febrero','Marzo'],datasets:[
+      {label:'Cobranza',data:COB,backgroundColor:G,borderRadius:4,borderSkipped:false},
+      {label:'Pagos',data:PAG.map(v=>-v),backgroundColor:R,borderRadius:4,borderSkipped:false},
+    ]},
+    options:{responsive:true,plugins:{legend:{display:true,position:'bottom',labels:{font:{size:11},padding:12}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: $${Math.abs(c.raw/1e6).toFixed(1)}M MXN`}}},scales:{y:{grid:grd,ticks:{callback:v=>'$'+(Math.abs(v)/1e6).toFixed(0)+'M'},border:{dash:BD}},x:{grid:{display:false}}}}
+  });
+}
+
+// ── NAV ──
+const TT={
+  inicio:['Inicio','Resumen ejecutivo · Ene 2025 – Mar 2026'],
+  misiones:['Misiones DG','Las palancas que mueven el negocio'],
+  alertas:['Alertas activas','Situaciones que requieren atención'],
+  pyl:['P&L Mensual','Estado de resultados · USD · TDC variable'],
+  flujo:['Flujo de Caja','Q1 2026 · MXN · Operación real Matamoros'],
+  margenes:['Márgenes','Bruto por línea · Ene–Feb 2026'],
+  ventas:['Ventas','Evolución mensual · 2025 completo'],
+  clientes:['Clientes','Concentración y perfil · Ene–Oct 2025'],
+  productos:['Productos','Top SKUs · Ene–Oct 2025'],
+  cargar:['Cargar datos','Mantener el dashboard actualizado'],
+};
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.bni').forEach(b=>b.classList.remove('active'));
+  const pg=document.getElementById('page-'+id);if(pg)pg.classList.add('active');
+  const ni=document.getElementById('nav-'+id);if(ni)ni.classList.add('active');
+  const bi=document.getElementById('bni-'+id);if(bi)bi.classList.add('active');
+  const t=TT[id]||[id,''];
+  // no topbar title to update — breadcrumb is in page header
+}
+
+// ── UPLOAD ──
+let pf=null;
+function handleUp(e){const f=e.target.files[0];if(!f)return;pf=f;document.getElementById('m-n').value=f.name;document.getElementById('modal').classList.add('op');}
+function confirmUp(){
+  const t=document.getElementById('m-t').value,mo=document.getElementById('m-m').value||'—';
+  const now=new Date().toLocaleDateString('es-MX',{month:'short',year:'numeric'});
+  const tb=document.getElementById('t-up');const row=tb.insertRow(0);
+  row.innerHTML=`<td>${pf.name}</td><td>${t}</td><td>${mo}</td><td><span class="badge badge-g">✓ Activo</span></td>`;
+  document.getElementById('modal').classList.remove('op');
+  showToast('Archivo registrado correctamente');
+  showPage('cargar');
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ── INIT ──
+buildTables();
+buildMissions();
+buildCharts();
+</script>
+</body>
+</html>
