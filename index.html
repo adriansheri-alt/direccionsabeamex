@@ -33,6 +33,46 @@
 html{height:100%;-webkit-text-size-adjust:100%;}
 body{font-family:'DM Sans',sans-serif;background:var(--n100);color:var(--n800);min-height:100vh;-webkit-tap-highlight-color:transparent;}
 
+/* ── LOGIN ── */
+#login{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:var(--navy);
+  background-image:radial-gradient(ellipse at 25% 75%,rgba(44,74,158,.35) 0%,transparent 60%),
+                   radial-gradient(ellipse at 75% 20%,rgba(15,33,64,.6) 0%,transparent 50%);
+  padding:20px;
+}
+.lbox{
+  background:var(--white);border-radius:14px;
+  padding:40px 34px;width:360px;max-width:100%;
+  box-shadow:0 20px 60px rgba(0,0,0,.3);
+}
+.llogo{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:20px;}
+.llogo-mark{
+  width:36px;height:36px;border:2px solid var(--navy);
+  border-radius:6px;display:flex;align-items:center;justify-content:center;
+}
+.llogo-mark svg{width:20px;height:20px;}
+.llogo-name{font-size:17px;font-weight:700;color:var(--navy);letter-spacing:.04em;}
+.ltitle{font-size:20px;font-weight:600;color:var(--n800);text-align:center;margin-bottom:4px;}
+.lsub{font-size:12.5px;color:var(--n600);text-align:center;margin-bottom:28px;}
+.llabel{display:block;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--n600);margin-bottom:6px;}
+.linput{
+  width:100%;padding:10px 13px;border:1.5px solid var(--n200);
+  border-radius:8px;font-size:14px;font-family:'DM Sans',sans-serif;
+  color:var(--n800);background:var(--white);outline:none;
+  margin-bottom:13px;transition:border-color .14s;
+}
+.linput:focus{border-color:var(--navy);}
+.lbtn{
+  width:100%;padding:11px;border-radius:8px;border:none;
+  font-size:13.5px;font-weight:600;font-family:'DM Sans',sans-serif;
+  cursor:pointer;background:var(--navy);color:var(--white);
+  transition:opacity .12s;
+}
+.lbtn:hover{opacity:.88;}
+.lerr{font-size:12px;color:var(--red);text-align:center;margin-top:10px;display:none;}
+#app{display:none;}
+
 /* ── TOPBAR ── */
 .topbar{
   background:var(--white);border-bottom:1px solid var(--n200);
@@ -405,6 +445,34 @@ canvas{max-height:220px!important;}
 </style>
 </head>
 <body>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="lbox">
+    <div class="llogo">
+      <div class="llogo-mark">
+        <svg viewBox="0 0 18 18" fill="none">
+          <rect x="1" y="1" width="7" height="7" rx="1" fill="#0f2140" opacity=".9"/>
+          <rect x="10" y="1" width="7" height="7" rx="1" fill="#0f2140" opacity=".4"/>
+          <rect x="1" y="10" width="7" height="7" rx="1" fill="#0f2140" opacity=".4"/>
+          <rect x="10" y="10" width="7" height="7" rx="1" fill="#0f2140" opacity=".75"/>
+        </svg>
+      </div>
+      <div class="llogo-name">SABEAMEX</div>
+    </div>
+    <div class="ltitle">Dashboard DG</div>
+    <div class="lsub">Acceso restringido · Dirección General</div>
+    <label class="llabel">Usuario</label>
+    <input type="text" class="linput" id="l-user" placeholder="Usuario" autocomplete="username">
+    <label class="llabel">Contraseña</label>
+    <input type="password" class="linput" id="l-pass" placeholder="Contraseña" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="lbtn" onclick="doLogin()">Ingresar →</button>
+    <div class="lerr" id="l-err">Usuario o contraseña incorrectos.</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
 
 <!-- TOPBAR -->
 <div class="topbar">
@@ -1232,10 +1300,25 @@ function showToast(msg){
   setTimeout(()=>t.classList.remove('show'),2500);
 }
 
-// ── INIT ──
-buildTables();
-buildMissions();
-buildCharts();
+// ── LOGIN ──
+function doLogin(){
+  const u=document.getElementById('l-user').value.trim();
+  const p=document.getElementById('l-pass').value;
+  if(u==='sabeamex' && p==='sabeamex2026'){
+    document.getElementById('login').style.display='none';
+    document.getElementById('app').style.display='block';
+    buildTables();buildMissions();buildCharts();
+  } else {
+    const err=document.getElementById('l-err');
+    err.style.display='block';
+    document.getElementById('l-pass').value='';
+    document.getElementById('l-pass').focus();
+    setTimeout(()=>err.style.display='none',3000);
+  }
+}
+
+// ── INIT ── (called after login)
 </script>
+</div><!-- /app -->
 </body>
 </html>
